@@ -150,23 +150,6 @@ M.gitsigns = {
   },
 }
 
-M.amazonq = {
-  ssoStartUrl = "https://koreanair.awsapps.com/start",  -- Authenticate with Amazon Q Free Tier
-
-  inline_suggest = true,
-
-  filetypes = {
-    'amazonq', 'bash', 'java', 'python', 'typescript', 'javascript', 'csharp',
-    'ruby', 'kotlin', 'sh', 'sql', 'c', 'cpp', 'go', 'rust', 'lua',
-  },
-
-  on_chat_open = function()
-    vim.cmd[[
-      vsplit
-      set wrap breakindent nonumber norelativenumber nolist
-    ]]
-  end,
-}
 
 M.todo_comments = {
   signs = true, -- show icons in the signs column
@@ -304,6 +287,14 @@ M.claude_code = {
     window_navigation = true, -- Enable window navigation keymaps (<C-h/j/k/l>)
     scrolling = true,         -- Enable scrolling keymaps (<C-f/b>) for page up/down
   }
+}
+
+M.kiro = {
+  register_default_commands = true, -- Enables the :KiroBuffer command
+  split = 'vsplit',                 -- Match claude-code.nvim's vertical split
+  reuse_terminal = true,            -- Reuse the terminal window instead of spawning new ones
+  auto_insert_mode = true,          -- Drop into insert mode when opening
+  enable_lsp = true,                -- Load LSP config from .kiro/settings/lsp.json if present
 }
 
 return M

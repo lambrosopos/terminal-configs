@@ -5,17 +5,20 @@ vim.g.mapleader = " "
 -- LSP Log Management (Add this here)
 -----------------------------------------------------------
 -- 1. Set the level to only record errors (stops the bloat)
-vim.lsp.set_log_level("error")
+vim.lsp.log.set_level("error")
 
--- 2. Optional: Automatically clear the log if it gets too big (e.g., 10MB)
-local lsp_log_path = vim.lsp.get_log_path()
+-- 2. Truncate the log if it gets too big (e.g. 10MB)
+local lsp_log_path = vim.lsp.log.get_filename()
 local max_size = 10 * 1024 * 1024 -- 10 MB
-local f = io.open(lsp_log_path, "r")
-if f then
-    local size = f:seek("end")
-    f:close()
-    if size > max_size then
-        os.remove(lsp_log_path)
+if lsp_log_path then
+    local f = io.open(lsp_log_path, "r")
+    if f then
+        local size = f:seek("end")
+        f:close()
+        if size > max_size then
+            local w = io.open(lsp_log_path, "w")
+            if w then w:close() end
+        end
     end
 end
 

@@ -19,12 +19,6 @@ map("n", "<leader>gb", "<CMD> Gitsigns toggle_current_line_blame <CR>", { desc =
 -- NavBuddy
 map("n", "<leader>nb", "<CMD> Navbuddy <CR>", { desc = "Open Nvim Navbuddy" })
 
--- Amazon Q
-map("n", "<leader>zt", "<CMD> AmazonQ toggle <CR>", { desc = "Toggle AmazonQ" })
-map("n", "<leader>zo", "<CMD> AmazonQ optimize <CR>", { desc = "Optimize the current code" })
-map("n", "<leader>zr", "<CMD> AmazonQ refactor <CR>", { desc = "Refactor the current code" })
-map("n", "<leader>zf", "<CMD> AmazonQ fix <CR>", { desc = "Fix the current code" })
-
 -- Copilot
 map('i', '<C-f>', 'copilot#Accept("\\<CR>")', {
   expr = true,
@@ -33,5 +27,17 @@ map('i', '<C-f>', 'copilot#Accept("\\<CR>")', {
 
 -- Claude Code
 map('n', '<leader>cc', '<CMD>ClaudeCode<CR>', { desc = 'Toggle Claude Code' })
+
+-- Kiro
+map('n', '<leader>kk', function()
+  -- KiroBuffer errors ("File not readable") if the current buffer is a
+  -- directory listing (e.g. netrw from `nvim <folder>`) instead of a file,
+  -- since it can't attach it as context. Fall back to an empty buffer so it
+  -- just opens Kiro without file context instead of failing.
+  if vim.bo.buftype ~= '' or vim.fn.isdirectory(vim.fn.expand('%')) == 1 then
+    vim.cmd('enew')
+  end
+  vim.cmd('KiroBuffer')
+end, { desc = 'Toggle Kiro chat' })
 
 

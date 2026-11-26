@@ -61,14 +61,6 @@ return {
   },
 
   {
-    name = "amazonq",
-    cmd = { "AmazonQ" },
-    url = "https://github.com/awslabs/amazonq.nvim.git",
-
-    opts = overrides.amazonq,
-  },
-
-  {
     "folke/todo-comments.nvim",
     dependencies = { "nvim-lua/plenary.nvim" },
     opts = overrides.todo_comments,
@@ -100,6 +92,14 @@ return {
     config = function()
       require("claude-code").setup(overrides.claude_code)
     end
+  },
+  {
+    "seagoj/kiro.nvim",
+    cmd = {
+      "KiroBuffer", "KiroBuffers", "KiroResume", "KiroResumePicker",
+      "KiroListSessions", "KiroDeleteSession", "KiroCommands",
+    },
+    opts = overrides.kiro,
   },
   {
     "r-pletnev/pdfreader.nvim",
