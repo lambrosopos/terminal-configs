@@ -23,12 +23,12 @@ y=1
 history = 100000
 
 [font]
-normal = { family = "MonoLisaStatic Nerd Font", style = "Regular" }
+normal = { family = "MonoLisaStatic Nerd Font", style = "Medium Regular" }
 bold = { family = "MonoLisaStatic Nerd Font", style = "Bold" }
 italic = { family = "MonoLisaStatic Nerd Font", style = "Italic" }
 bold_italic = { family = "MonoLisaStatic Nerd Font", style = "Bold Italic" }
 
-size = 11
+size = 8
 
 [colors.line_indicator]
 foreground="#000000"
@@ -42,3 +42,8 @@ hide_when_typing=true
 
 [env]
 TERM = "xterm-256color"
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"
