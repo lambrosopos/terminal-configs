@@ -76,6 +76,14 @@ for f in "$REPO_DIR"/fonts/*.ttf; do
   echo "  installed $(basename "$f")"
 done
 shopt -u nullglob
+if [[ "$OS" == "Linux" ]] && command -v apt-get &>/dev/null; then
+  # Fallback glyphs MonoLisa lacks (⏺ ⏵ ⏸ ⎿ emoji ...), see fontconfig/fonts.conf
+  sudo apt-get install -y fonts-dejavu-core fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji
+fi
+if [[ "$OS" == "Linux" ]]; then
+  mkdir -p ~/.config/fontconfig
+  _link "$REPO_DIR/fontconfig/fonts.conf" ~/.config/fontconfig/fonts.conf
+fi
 if [[ "$OS" == "Linux" ]] && command -v fc-cache &>/dev/null; then
   fc-cache -f "$FONT_DIR"
   echo "  font cache refreshed"
