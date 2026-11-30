@@ -14,6 +14,11 @@ _link() {
   echo "  linked $dst"
 }
 
+if [[ "$OS" == "Linux" ]] && command -v apt-get &>/dev/null; then
+  echo "==> Updating apt package lists..."
+  sudo apt-get update
+fi
+
 NVIM_VERSION="0.12.0"
 
 echo "==> Installing neovim ${NVIM_VERSION}..."
