@@ -160,9 +160,15 @@ else
   fi
   echo "  installed zsh"
 fi
-if [[ "$SHELL" != "$(command -v zsh)" ]]; then
-  chsh -s "$(command -v zsh)"
-  echo "  set zsh as default shell (re-login to take effect)"
+_zsh_path="$(command -v zsh)"
+_login_shell="$(getent passwd "$USER" | cut -d: -f7)"
+if [[ "$_login_shell" != "$_zsh_path" ]]; then
+  # chsh can fail with "PAM: Authentication failure" under proot; fall back to usermod
+  if chsh -s "$_zsh_path" || sudo usermod -s "$_zsh_path" "$USER"; then
+    echo "  set zsh as default shell (re-login to take effect)"
+  else
+    echo "  WARN: could not set zsh as default shell; run: sudo usermod -s $_zsh_path $USER"
+  fi
 fi
 
 echo "==> Installing oh-my-zsh..."
