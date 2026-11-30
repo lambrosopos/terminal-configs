@@ -182,33 +182,49 @@ fi
 ASDF_VERSION="0.16.7"
 
 echo "==> Installing asdf ${ASDF_VERSION}..."
-_asdf_tag=""
-if [[ -d "$HOME/.asdf" ]]; then
-  _asdf_tag="$(git -C "$HOME/.asdf" describe --tags --exact-match 2>/dev/null || true)"
-fi
-if [[ "$_asdf_tag" == "v${ASDF_VERSION}" ]]; then
+# asdf >= 0.16 is a Go binary shipped as a release asset; a git clone only
+# contains the source plus a legacy bash shim (which lacks `asdf set`).
+# The binary goes in ~/.local/bin; plugins/installs/shims stay in ~/.asdf.
+ASDF_BIN_DIR="$HOME/.local/bin"
+mkdir -p "$ASDF_BIN_DIR"
+export PATH="$ASDF_BIN_DIR:${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+if "$ASDF_BIN_DIR/asdf" version 2>/dev/null | grep -qF "${ASDF_VERSION}"; then
   echo "  asdf ${ASDF_VERSION} already installed"
 else
-  if [[ -d "$HOME/.asdf" ]]; then
-    echo "  upgrading asdf from ${_asdf_tag:-unknown} to ${ASDF_VERSION}..."
-    rm -rf "$HOME/.asdf"
-  fi
-  git clone https://github.com/asdf-vm/asdf.git "$HOME/.asdf" --branch "v${ASDF_VERSION}" --depth 1
-  echo "  installed asdf ${ASDF_VERSION}"
+  _asdf_os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+  case "$(uname -m)" in
+    aarch64|arm64) _asdf_arch="arm64" ;;
+    x86_64|amd64)  _asdf_arch="amd64" ;;
+    *)             _asdf_arch="386" ;;
+  esac
+  _asdf_tmp="$(mktemp -d)"
+  curl -fsSL "https://github.com/asdf-vm/asdf/releases/download/v${ASDF_VERSION}/asdf-v${ASDF_VERSION}-${_asdf_os}-${_asdf_arch}.tar.gz" \
+    -o "$_asdf_tmp/asdf.tar.gz"
+  tar -xzf "$_asdf_tmp/asdf.tar.gz" -C "$_asdf_tmp"
+  install -m 755 "$_asdf_tmp/asdf" "$ASDF_BIN_DIR/asdf"
+  rm -rf "$_asdf_tmp"
+  echo "  installed asdf ${ASDF_VERSION} to $ASDF_BIN_DIR"
 fi
-if ! grep -qF 'asdf.sh' ~/.zshrc 2>/dev/null; then
-  echo '. "$HOME/.asdf/asdf.sh"' >> ~/.zshrc
-  echo "  added asdf source to ~/.zshrc"
+touch ~/.zshrc
+if grep -qF '.asdf/asdf.sh' ~/.zshrc; then
+  # remove legacy (<0.16) bash-implementation sourcing
+  sed -i.bak '/\.asdf\/asdf\.sh/d' ~/.zshrc
+  echo "  removed legacy asdf.sh source from ~/.zshrc"
+fi
+if ! grep -qF '# asdf (>= 0.16)' ~/.zshrc; then
+  cat >> ~/.zshrc <<'EOF'
+# asdf (>= 0.16)
+export PATH="$HOME/.local/bin:${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+EOF
+  echo "  added asdf to PATH in ~/.zshrc"
 else
-  echo "  asdf already sourced in ~/.zshrc"
+  echo "  asdf already on PATH in ~/.zshrc"
 fi
 
 PYTHON_VERSION="3.12.7"
 GO_VERSION="1.23.4"
 NODE_VERSION="24.15.0"
 
-# shellcheck disable=SC1091
-. "$HOME/.asdf/asdf.sh"
 
 echo "==> Installing Python ${PYTHON_VERSION} via asdf..."
 if [[ "$OS" == "Linux" ]] && command -v apt-get &>/dev/null; then
@@ -220,6 +236,17 @@ fi
 if ! asdf plugin list 2>/dev/null | grep -qx python; then
   asdf plugin add python
 fi
+# python-build feeds its built-in patches through `<(cat file)`, which breaks
+# under proot (/dev/fd isn't per-process: "cat: /dev/fd/63: No such file").
+# Fetch python-build now, mark it fresh so the plugin doesn't `git reset` it
+# within the hour, and pass the patch file path directly instead.
+_py_plugin="${ASDF_DATA_DIR:-$HOME/.asdf}/plugins/python"
+_py_build="$_py_plugin/pyenv/plugins/python-build/bin/python-build"
+if [[ ! -f "$_py_build" ]]; then
+  git clone https://github.com/pyenv/pyenv.git "$_py_plugin/pyenv"
+fi
+date +%s > "$_py_plugin/pyenv_last_update"
+sed -i.bak 's|apply_patch "$package_name" <(cat "${package_name}.patch")|apply_patch "$package_name" "${package_name}.patch"|' "$_py_build"
 if ! asdf list python 2>/dev/null | grep -qF "${PYTHON_VERSION}"; then
   asdf install python "${PYTHON_VERSION}"
 fi
